@@ -139,7 +139,7 @@ def consultar_herramienta_jugador(cursor):
         eina = input ('Indica el nombre de la herramienta: ')
         for h in herramientas:
             #ternaria
-            if h == eina:
+            if h is eina:
                 estaRegistrado = True
                 break
             else: estaRegistrado = False

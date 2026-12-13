@@ -1,0 +1,21 @@
+Imagina que en TecnoHogar queremos aplicar una política de descuentos dinámica para
+las compras según el número de unidades:
+
+    - Pide al usuario mediante un bucle while que introduzca una cantidad de unidades
+    mayor que 0. Si introduce 0 o un número negativo, el programa debe mostrar una
+    advertencia y volver a pedirlo (controlando con try-except que introduzca un
+    número entero válido).
+
+    - Una vez que la cantidad sea válida, utiliza estructuras condicionales (if,
+    elif, else) para aplicar un descuento sobre el subtotal base (por ejemplo, 100€
+    por unidad):
+
+        Si compra menos de 5 unidades: 0% de descuento.
+        Si compra entre 5 y 10 unidades (inclusive): 5% de descuento.
+        Si compra más de 10 unidades: 10% de descuento.
+
+    - Utiliza un bucle for con range() para simular el registro de cada unidad
+    comprada (imprimiendo por ejemplo: "Procesando unidad 1...", "Procesando unidad
+    2...", etc.).
+
+    - Muestra el precio final con el descuento aplicado.

@@ -26,6 +26,12 @@ UD03PersistenciaDatosEnFicheros/6.Actividades_funciones/
 UD03PersistenciaDatosEnFicheros/8.Actividades Persistencia_de_Datos_en_Ficheros/
 UD03PersistenciaDatosEnFicheros/13.Ejercicio_obligatorio/Recursos Tkinter/
 
+# Ejercicios de UD04 que no quiero subir (directorios)
+UD04PersistenciaBDA/2025/
+UD04PersistenciaBDA/2026/3_Actividades_POO-20261128/
+UD04PersistenciaBDA/2026/6b_Trabajo obligatorio POO-20261128/
+UD04PersistenciaBDA/2026/6a_ejercicios_no_evaluables/ejercicios_old/
+
 # Material adicional que no quiero subir
 UD01IntroduccionPython/1.AD_INtroducción a Python.pdf
 UD01IntroduccionPython/5.Actividades teoría-20251221.zip
@@ -46,6 +52,11 @@ UD02-Actividades_Voluntarias&Obligatorio_OscarGarcia.odt
 UD02Python_SQL/EjerciciosVoluntarios_Obligatorio/UD2-Ejercicios voluntarios_cs.pdf
 UD02Python_SQL/EjerciciosVoluntarios_Obligatorio/EjercicioObligatorio/UD2-Ejercicio obligatorio_cs.pdf
 
+UD04PersistenciaBDA/2026/*pdf
+UD04PersistenciaBDA/2026/*zip
+UD04PersistenciaBDA/2026/Ejer.txt
+
+
 UD03PersistenciaDatosEnFicheros/*.zip
 UD03PersistenciaDatosEnFicheros/*AD*.pdf
 UD03PersistenciaDatosEnFicheros/*.odt
@@ -56,5 +67,4 @@ UD03PersistenciaDatosEnFicheros/13.Ejercicio_obligatorio/Recursos Python/*files.
 # Unidades que no quiero subir de momento
 ProyectosPython/
 
-UD04PersistenciaBDA/
 UD05SQLAlchemy/
