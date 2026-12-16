@@ -2,7 +2,6 @@
 Crea la clase Vector2D que represente vectores del plano inmutables:
 1. Usa __slots__ = ('_x', '_y') y expón x e y como propiedades de solo lectura.
 2. a + b , a - b → nuevo vector. -a → vector opuesto.
-2DAM · ADA · UD4.1 POO en Python · Ejercicios 3 / 13
 3. a * 3 y 3 * a → vector escalado; a * b (dos vectores) → producto escalar (un número). a / 2
 → vector.
 4. abs(a) → módulo ( math.hypot ). bool(a) es False solo para el vector nulo.

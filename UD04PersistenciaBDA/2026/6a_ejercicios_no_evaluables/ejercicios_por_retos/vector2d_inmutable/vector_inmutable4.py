@@ -2,7 +2,6 @@
 Crea la clase Vector2D que represente vectores del plano inmutables:
 1. Usa __slots__ = ('_x', '_y') y expón x e y como propiedades de solo lectura.
 2. a + b , a - b → nuevo vector. -a → vector opuesto.
-2DAM · ADA · UD4.1 POO en Python · Ejercicios 3 / 13
 3. a * 3 y 3 * a → vector escalado; a * b (dos vectores) → producto escalar (un número). a / 2
 → vector.
 4. abs(a) → módulo ( math.hypot ). bool(a) es False solo para el vector nulo.
@@ -15,31 +14,20 @@ angulo_con(otro) en grados.
 TypeError adecuado.
 
 ------------------------------------------------------------------------------------------
+Micro-reto 4: __abs__, __bool__ y __iter__
 
-Micro-reto 3: __mul__, __rmul__ y __truediv__
+Avanzamos a los puntos 4 y 6 del enunciado:
 
-Ahora toca la multiplicación y la división (punto 3 del enunciado):
+    __abs__(self) (abs(a)): devuelve el módulo usando math.hypot(self._x, self._y).
 
-    __mul__(self, otro) (a * 3 o a * b):
+    __bool__(self) (bool(a)): devuelve False solo para el vector nulo (es decir,
+    cuando el módulo es 0.0 o self._x == 0.0 and self._y == 0.0, o abs(self) != 0).
 
-        - Si Vector2D.es_valido(otro): devuelve Vector2D(self._x * otro,
-        self._y * otro).
+    __iter__(self) (x, y = a y tuple(a)): permite desempaquetar o convertir a tupla.
+    Puedes usar yield self._x y yield self._y (o return iter((self._x, self._y))).
 
-        - Si isinstance(otro, Vector2D): devuelve el producto escalar
-        (self._x * otro._x + self._y * otro._y).
-
-        - Si no: devuelve NotImplemented.
-
-    __rmul__(self, otro) (3 * a): devuelve self.__mul__(otro).
-
-    __truediv__(self, otro) (a / 2):
-
-        - Si Vector2D.es_valido(otro): si otro == 0, lanza ZeroDivisionError;
-        si no, devuelve Vector2D(self._x / otro, self._y / otro).
-
-        - Si no: devuelve NotImplemented.
-
-¿Cómo escribirías __mul__, __rmul__ y __truediv__?
+Tu reto: implementa __abs__, __bool__ y __iter__ en Vector2D y pruébalos con abs(a),
+bool(Vector2D(0, 0)), x, y = a y tuple(a).
 '''
 
 import math
@@ -91,7 +79,6 @@ class Vector2D:
     def __neg__(self):
         return Vector2D(- self._x , - self._y)
 
-    # ---------------------__mul__, __rmul__ y __truediv__----------------------
     # nuevo vector (a * b)
     def __mul__(self, otro):
         if Vector2D.es_valido(otro):
@@ -112,8 +99,17 @@ class Vector2D:
                                      f" por 0\u001B[0m")
               return Vector2D(self._x / otro , self._y / otro)              
          return NotImplemented
-        
 
+    # ---------------------__abs__, __bool__ y __iter__----------------------
+    def __abs__(self):
+         return math.hypot(self._x, self._y)
+
+    def __bool__(self):
+        return abs(self) != 0
+
+    def __iter__(self):
+         return iter((self._x, self._y))
+    
     
 
 if __name__ == '__main__':
@@ -122,6 +118,8 @@ if __name__ == '__main__':
     print(f'Vector b ({b.x}, {b.y})')
     print(a + b, a - b, -a)
     print(a * 2, 2 * a, a / 2)
+    print(a * b, abs(a))  # falta a.normalizado()
+    print(bool(Vector2D()), bool(a), a == Vector2D(3, 4))
 
 
 

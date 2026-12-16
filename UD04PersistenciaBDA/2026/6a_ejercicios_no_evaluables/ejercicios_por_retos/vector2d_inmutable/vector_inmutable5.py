@@ -2,7 +2,6 @@
 Crea la clase Vector2D que represente vectores del plano inmutables:
 1. Usa __slots__ = ('_x', '_y') y expón x e y como propiedades de solo lectura.
 2. a + b , a - b → nuevo vector. -a → vector opuesto.
-2DAM · ADA · UD4.1 POO en Python · Ejercicios 3 / 13
 3. a * 3 y 3 * a → vector escalado; a * b (dos vectores) → producto escalar (un número). a / 2
 → vector.
 4. abs(a) → módulo ( math.hypot ). bool(a) es False solo para el vector nulo.
@@ -15,20 +14,22 @@ angulo_con(otro) en grados.
 TypeError adecuado.
 
 ------------------------------------------------------------------------------------------
-Micro-reto 4: __abs__, __bool__ y __iter__
+Micro-reto 5: __eq__ y __hash__
 
-Avanzamos a los puntos 4 y 6 del enunciado:
+Vamos con el punto 5 del enunciado:
 
-    __abs__(self) (abs(a)): devuelve el módulo usando math.hypot(self._x, self._y).
+    __eq__(self, otro) (a == b): si not isinstance(otro, Vector2D), devuelve
+    NotImplemented. Si lo es, compara sus componentes x e y (puedes usar
+    math.isclose en ambas o self._x == otro._x and self._y == otro._y).
 
-    __bool__(self) (bool(a)): devuelve False solo para el vector nulo (es decir,
-    cuando el módulo es 0.0 o self._x == 0.0 and self._y == 0.0, o abs(self) != 0).
+    __hash__(self): al ser inmutable y tener __eq__, implementa __hash__
+    devolviendo hash((round(self._x, 9), round(self._y, 9)))(o hash((self._x, self._y))
+    si usas igualdad exacta). Recuerda: objetos iguales (a == b) deben
+    producir el mismo hash.
 
-    __iter__(self) (x, y = a y tuple(a)): permite desempaquetar o convertir a tupla.
-    Puedes usar yield self._x y yield self._y (o return iter((self._x, self._y))).
-
-Tu reto: implementa __abs__, __bool__ y __iter__ en Vector2D y pruébalos con abs(a),
-bool(Vector2D(0, 0)), x, y = a y tuple(a).
+Tu reto: implementa __eq__ y __hash__ en Vector2D y pruébalos con
+Vector2D(3, 4) == Vector2D(3.0, 4.0), Vector2D(3, 4) == (3, 4) y metiendo
+vectores en un set.
 '''
 
 import math
@@ -110,8 +111,19 @@ class Vector2D:
 
     def __iter__(self):
          return iter((self._x, self._y))
+
+    # ---------------------__eq__ y __hash__----------------------
+    def __eq__(self, otro):
+        if not isinstance(otro, Vector2D):
+            return NotImplemented
+                
+        return math.isclose(self._x, otro._x, rel_tol=1e-9, abs_tol=1e-9)\
+        and math.isclose(self._y, otro._y, rel_tol=1e-9, abs_tol=1e-9)
+
+    def __hash__(self):
+         return hash((round(self._x, 9), round(self.y, 9))) # se empaqueta la tupla
     
-    
+
 
 if __name__ == '__main__':
     a, b = Vector2D(3, 4), Vector2D(1, -2)
@@ -121,6 +133,8 @@ if __name__ == '__main__':
     print(a * 2, 2 * a, a / 2)
     print(a * b, abs(a))  # falta a.normalizado()
     print(bool(Vector2D()), bool(a), a == Vector2D(3, 4))
+    print(Vector2D(3, 4) == Vector2D(3.0, 4.0))
+    print(Vector2D(3, 4) == (3, 4))
 
 
 

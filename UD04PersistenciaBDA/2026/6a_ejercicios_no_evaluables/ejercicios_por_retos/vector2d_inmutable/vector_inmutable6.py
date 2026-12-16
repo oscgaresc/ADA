@@ -2,7 +2,6 @@
 Crea la clase Vector2D que represente vectores del plano inmutables:
 1. Usa __slots__ = ('_x', '_y') y expón x e y como propiedades de solo lectura.
 2. a + b , a - b → nuevo vector. -a → vector opuesto.
-2DAM · ADA · UD4.1 POO en Python · Ejercicios 3 / 13
 3. a * 3 y 3 * a → vector escalado; a * b (dos vectores) → producto escalar (un número). a / 2
 → vector.
 4. abs(a) → módulo ( math.hypot ). bool(a) es False solo para el vector nulo.
@@ -15,22 +14,30 @@ angulo_con(otro) en grados.
 TypeError adecuado.
 
 ------------------------------------------------------------------------------------------
-Micro-reto 5: __eq__ y __hash__
+Micro-reto 6 (último de Vector2D): __repr__, normalizado() y angulo_con(otro)¡
 
-Vamos con el punto 5 del enunciado:
+Ya estamos en el tramo final de Vector2D! Nos quedan los métodos de representación
+y geometría del punto 7 (más un __repr__ legible para depurar):
 
-    __eq__(self, otro) (a == b): si not isinstance(otro, Vector2D), devuelve
-    NotImplemented. Si lo es, compara sus componentes x e y (puedes usar
-    math.isclose en ambas o self._x == otro._x and self._y == otro._y).
+	- __repr__(self): devuelve algo claro como f"Vector2D({self._x:g}, {self._y:g})"
+	- normalizado(self): devuelve un nuevo Vector2D unitario (módulo 1) en la misma
+    dirección. Si el vector es nulo (not bool(self) o abs(self) == 0.0), lanza
+    ZeroDivisionError. Si no, divide cada componente entre el módulo (modulo = abs(self)
+    → Vector2D(self._x / modulo, self._y / modulo)).
+	- angulo_con(self, otro): devuelve el ángulo entre self y otro en grados
+    (math.degrees(...)).
+		- Valida que otro sea Vector2D (si no, lanza TypeError).
+		- Comprueba que ninguno de los dos sea nulo (si alguno tiene módulo cero,
+        lanza ValueError o ZeroDivisionError según tu criterio; avisar con
+        ValueError o ZeroDivisionError evita dividir entre cero).
+		- Usa el producto escalar y los módulos:
+		
+		cos0 = a*b/||a||*||b||
 
-    __hash__(self): al ser inmutable y tener __eq__, implementa __hash__
-    devolviendo hash((round(self._x, 9), round(self._y, 9)))(o hash((self._x, self._y))
-    si usas igualdad exacta). Recuerda: objetos iguales (a == b) deben
-    producir el mismo hash.
-
-Tu reto: implementa __eq__ y __hash__ en Vector2D y pruébalos con
-Vector2D(3, 4) == Vector2D(3.0, 4.0), Vector2D(3, 4) == (3, 4) y metiendo
-vectores en un set.
+Ojo con la coma flotante: si el coseno sale 1.0000000000000002 o -1.0000000000000002,
+math.acos(...) lanzaría ValueError: math domain error. Acótalo entre -1.0 y 1.0
+(max(-1.0, min(1.0, cos_theta))) antes de llamar a math.acos(...) y math.degrees(...).
+Tu reto: escribe __repr__, normalizado(self) y angulo_con(self, otro).
 '''
 
 import math
@@ -90,18 +97,19 @@ class Vector2D:
             return self._x * otro._x + self._y * otro._y # producto escalar
         return NotImplemented
 
-    # nuevo vector (a * 3) el 3 está a la derecha
+    # nuevo vector (a * 3) el 3 está a la derecha, pero se utiliza __mul__
+    # que está implementado
     def __rmul__(self, otro): # vector x valor (por la dcha)
         return self.__mul__(otro) 
 
     # nuevo vector (a / 2) 
     def __truediv__(self, otro):
-         if Vector2D.es_valido(otro):
-              if otro == 0:
-                   raise ZeroDivisionError(f"\u001B[31mERROR: No se puede dividir"\
+        if Vector2D.es_valido(otro):
+            if otro == 0:
+                raise ZeroDivisionError(f"\u001B[31mERROR: No se puede dividir"\
                                      f" por 0\u001B[0m")
-              return Vector2D(self._x / otro , self._y / otro)              
-         return NotImplemented
+            return Vector2D(self._x / otro , self._y / otro)              
+        return NotImplemented
 
     # ---------------------__abs__, __bool__ y __iter__----------------------
     def __abs__(self):
@@ -122,20 +130,50 @@ class Vector2D:
         and math.isclose(self._y, otro._y, rel_tol=1e-9, abs_tol=1e-9)
 
     def __hash__(self):
-         return hash(round(self._x, 9), round(self.y, 9))
-    
+        return hash((round(self._x, 9), round(self.y, 9))) # se empaqueta la tupla
 
+    # ------------__repr__, normalizado() y angulo_con(otro)-------------
+    def __repr__(self):
+        return f"Vector2D({self._x:g},{self._y:g})"
+    # --------------------------- normalización --------------------
+    def normalizado(self):
+        if not bool(self) or abs(self) == 0:
+            raise ZeroDivisionError(f"\u001B[31mERROR: No se puede dividir"\
+                                                   f" por 0\u001B[0m")
+        modulo = abs(self)
+        # se puede utilizar truediv(modulo)?
+        return Vector2D(self._x / modulo , self._y / modulo)
+
+    def angulo_con(self, otro):
+        if not isinstance(otro, Vector2D):
+            raise TypeError(f"\u001B[31mERROR:{otro} no es una instancia de "\
+                            f"Vector2D\u001B[0m")
+        if not bool(self) or abs(self) == 0 or not bool(otro) or abs(otro) == 0:
+            raise ZeroDivisionError(f"\u001B[31mERROR: No se puede calcular el ángulo"\
+                                    f" con un vector nulo\u001B[0m")
+        producto_escalar = self*otro
+        modulo_a = abs(self)
+        modulo_b = abs(otro)
+        cos_theta = producto_escalar/(modulo_a*modulo_b)
+        cos_acotado = max(-1.0, min(1.0, cos_theta)) 
+        return math.degrees(math.acos(cos_acotado))
 
 if __name__ == '__main__':
     a, b = Vector2D(3, 4), Vector2D(1, -2)
-    print(f'Vector a ({a.x}, {a.y})')
-    print(f'Vector b ({b.x}, {b.y})')
     print(a + b, a - b, -a)
     print(a * 2, 2 * a, a / 2)
-    print(a * b, abs(a))  # falta a.normalizado()
+    print(a * b, abs(a), a.normalizado())
     print(bool(Vector2D()), bool(a), a == Vector2D(3, 4))
-    print(Vector2D(3, 4) == Vector2D(3.0, 4.0))
-    print(Vector2D(3, 4) == (3, 4))
+    print(round(Vector2D(1, 0).angulo_con(Vector2D(0, 5)), 2))
+    print({a, Vector2D(3, 4), b})
+    x, y = a
+    print(x, y, tuple(b))
+    print(sum([a, b, Vector2D(1, 1)], Vector2D()))
+    for prueba in (lambda: a + 5, lambda: setattr(a, 'x', 10), lambda: setattr(a, 'z', 1)):
+        try:
+            prueba()
+        except (TypeError, AttributeError) as e:
+            print(f'{type(e).__name__}: {e}')
 
 
 
