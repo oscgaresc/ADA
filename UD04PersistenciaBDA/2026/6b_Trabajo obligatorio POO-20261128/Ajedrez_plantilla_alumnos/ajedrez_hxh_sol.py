@@ -155,11 +155,11 @@ class Pieza:
             fila, col = fila_inicial + d_fila, col_inicial + d_col
             pasos = 1
             while dentro_del_tablero(fila, col) and pasos <= max_pasos:
-                ocupante = partida.tablero[fila][col]
-                if ocupante is None:
+                casilla_ocupada = partida.tablero[fila][col]
+                if casilla_ocupada is None:
                     destinos.append(a_casilla(fila, col))
                 else:
-                    if self.es_enemiga(ocupante):
+                    if self.es_enemiga(casilla_ocupada):
                         destinos.append(a_casilla(fila, col))
                     break                   # no se puede saltar por encima
                 fila, col = fila + d_fila, col + d_col
@@ -318,9 +318,9 @@ class Peon(Pieza):
         #          en la que haya una pieza enemiga.
     
         for casilla_atacada in self.casillas_atacadas(partida): # me da las dos posiciones diagonales 
-            # las transformo a indices
+            # se transforma a indices
             f_atacada, c_atacada = a_indices(casilla_atacada)
-            # como en _recorre
+            # como en _recorre, se comprueba si hay una pieza en la casilla del tablero de la partida
             ocupante = partida.tablero[f_atacada][c_atacada]
             # si hay pieza en estas casillas diagonales y es enemiga del peon se añade a
             # la lista destinos la casilla_atacada junto con las de avance normal del peón.
@@ -330,7 +330,12 @@ class Peon(Pieza):
         
         # TODO 7 · Al paso: también puede ir a la casilla partida.al_paso si es una de
         #          sus casillas atacadas.
-        
+        if partida.al_paso: # antes de recorrer las casillas atacadas de la partida
+            for casilla_atacada in self.casillas_atacadas(partida):
+                if casilla_atacada == partida.al_paso:
+                    destinos.append(partida.al_paso)
+                    break
+
         return destinos
 
 
@@ -481,6 +486,23 @@ class Partida:
         # TODO 7 · Al paso: si un peón va a la casilla self.al_paso (que está vacía), la
         #          pieza capturada es el peón que tiene al lado: columna del destino y
         #          fila en la que está ahora el peón que captura.
+
+        # si no existe una pieza en destino, la pieza es un Peon, al_paso no es None
+        # y el destino coincide con la casilla de al_paso normalizado a mayúsculas
+        if capturada is None and isinstance(pieza, Peon) and self.al_paso is not None \
+                and destino.upper() == self.al_paso.upper():
+            # a partir de la casilla destino se obtiene la columna a capturar
+            col_rival = destino[0] # se obtiene la columna rival de la casilla destino
+            fila_rival = pieza.fila # se obtiene la fila rival de la fila de la casilla actual
+            casilla_rival = f"{col_rival}{fila_rival}"
+            peon_rival = self.pieza_en(casilla_rival)
+            # se podría utilizar tb self.tablero[col_indice][fila_indice]
+            # Se confirmar que peon_rival existe, es Peon y es enemiga
+            if peon_rival is not None and isinstance(peon_rival, Peon) and peon_rival.es_enemiga(pieza):
+                self.piezas.remove(peon_rival) # se elimina el peon rival
+                self.capturadas.append(peon_rival.nombre) # se registra el nombre del peon rival
+                return peon_rival # lo devuelve y sale del método
+        # En caso de ser cualquier otra pieza
         if capturada is None:
             return None
         self.piezas.remove(capturada)
@@ -497,7 +519,7 @@ class Partida:
         """
         # TODO 6 · ENROQUE. Si el rey va a la columna G, la torre de H pasa a F;
         #          si va a la columna C, la torre de A pasa a D.
-        fila_torre=destino_rey[1]            
+        fila_torre = destino_rey[1]            
         if destino_rey[0] == 'G':
             col_origen = 'H'
             col_destino = 'F'
@@ -517,6 +539,19 @@ class Partida:
         self.al_paso = None
         # TODO 7 · Si la pieza es un peón que avanza dos filas, guarda en self.al_paso
         #          la casilla que se ha saltado (E2 -> E4 deja al_paso = 'E3').
+        # A partir del origen y destino de la pieza se obtiene las filas y columnas del peón
+        origen_peon, destino_peon = origen.upper(), destino.upper()
+        f_origen_peon, f_destino_peon = int(destino_peon[1]), int(origen_peon[1])
+        c_origen_peon, c_destino_peon = origen_peon[0], destino_peon[0] 
+
+        # se comprueba si la pieza es un peon, si se ha movido en la misma columna y si ha
+        # realizado un salto de 2 casillas
+        if isinstance(pieza, Peon) and c_origen_peon == c_destino_peon \
+                and abs( f_origen_peon - f_destino_peon) == 2:
+            f_intermedia_peon = int((f_origen_peon + f_destino_peon)/2) # para evitar el float de la division = D6.0
+            self.al_paso = f"{c_destino_peon}{f_intermedia_peon}"
+
+        
 
     def _promocionar(self, peon, letra):
         # TODO 8 · PROMOCIÓN. Si la letra no es Q, T, A o C, lanza MovimientoInvalido.
