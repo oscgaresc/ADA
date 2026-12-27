@@ -557,7 +557,21 @@ class Partida:
         # TODO 8 · PROMOCIÓN. Si la letra no es Q, T, A o C, lanza MovimientoInvalido.
         #          Crea la nueva pieza con Pieza.crear(...) en la casilla del peón y
         #          sustituye al peón por ella en self.piezas.
-        pass
+        letras_promocion = ['Q', 'T', 'A', 'C']
+        if letra.upper() not in letras_promocion:
+            raise MovimientoInvalido(f'{letra} no se encuentra entre las letras para promocionar {letras_promocion}.')
+        nombre = f"{letra.upper()}{peon.color}"
+        # Se necesita casilla del peon
+        fila = peon.fila 
+        columna = peon.columna
+        # Se crea una nueva pieza que hay que sustituir por el peón
+        nueva_pieza = Pieza.crear(nombre,columna, fila, peon.movida)
+        # Se recorre la lista de piezas para encontrar a peon y sustituirlo por la nueva pieza
+        # aunque se podía utilizar remove + append, se ha querido utilizar la opción por posición actual
+        for i, pieza in enumerate(self.piezas):
+            if pieza == peon:
+                pieza[i] = nueva_pieza
+
 
     def _pasar_turno(self):
         if self.turno == 'N':
