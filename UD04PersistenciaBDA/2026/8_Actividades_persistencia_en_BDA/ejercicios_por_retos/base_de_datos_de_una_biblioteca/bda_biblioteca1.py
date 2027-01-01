@@ -19,7 +19,7 @@ prestamos | id PK · libro_id FK · socio_id FK · fecha_prestamo (por defecto, 
 Datos: 5 autores, 8 libros, 3 socios y 5 préstamos (cópialos de la salida esperada o
 invéntalos). Después, escribe y ejecuta estas consultas mostrando también los nombres
 de las columnas (cursor.description):
-a) Libros con su autor, ordenados por año.
+a) Libros con su autor, ordenados por año. => Completado
 b) Número de libros y ejemplares disponibles por autor (incluidos los autores sin libros).
 c) Autores con más de un libro.
 d) Préstamos pendientes de devolver: socio, título y fecha.
@@ -158,12 +158,12 @@ if __name__ == '__main__':
     #          CONSULTAS DE LA BIBLIOTECA
     #---------------------------------------------------------
     # Se realiza consultas mostrando los nombres de las columnas
-    # a) Libros con su autor, ordenados por año
+    # a) Libros con su autor, ordenados por año (ASC por defecto)
     sel_libros = '''
         SELECT l.titulo, a.nombre, l.anyo 
         FROM libros l, autores a 
         WHERE l.autor_id = a.id 
-        ORDER BY l.anyo DESC
+        ORDER BY l.anyo
     '''
     # Se ejecuta la consulta SQL
     cur.execute(sel_libros)
@@ -174,7 +174,7 @@ if __name__ == '__main__':
     # Se obtienen los datos
     lista_libros = []
     filas = cur.fetchall()
-    print('a) Libros con su autor, ordenados por año:\n')
+    print('a) Libros con su autor, ordenados por año:')
     print('---------------------------------------------------------------------')
     print(f"| {columnas[0]:^33} | {columnas[1]:^22} | {columnas[2]:^4} |")
     print('---------------------------------------------------------------------')
@@ -187,15 +187,4 @@ if __name__ == '__main__':
     # print(f'a) Libros con su autor, ordenados por año:\n'\
     #       f'titulo | autor | anyo\n{info}')
 
-    # b) Número de libros y ejemplares disponibles por autor
-    sel_nlibros = '''
-        SELECT a.nombre, l.
-        FROM libros l, autores a 
-        WHERE l.autor_id = a.id 
-        ORDER BY l.anyo DESC
-    '''
-    
-
-
-
-
+   
